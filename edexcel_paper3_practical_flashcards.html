@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Edexcel Paper 3 Practical Flashcards</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --card: #fffdf7;
+    --ink: #1e1e1e;
+    --muted: #666;
+    --border: #222;
+    --accent: #2c5f8a;
+    --red: #d74b4b;
+    --amber: #d99922;
+    --green: #3c9b57;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at top, #fff8e6, var(--bg));
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 18px;
+  }
+  .app {
+    width: min(920px, 100%);
+  }
+  header {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 2.1rem);
+  }
+  .subtitle {
+    color: var(--muted);
+    margin-top: 4px;
+    font-size: 0.98rem;
+  }
+  .stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 10px 0;
+    font-size: 0.92rem;
+  }
+  .pill {
+    border: 1px solid #ccc;
+    border-radius: 999px;
+    padding: 5px 10px;
+    background: rgba(255,255,255,0.75);
+  }
+  .card-wrap {
+    perspective: 1200px;
+    margin: 14px auto;
+  }
+  .card {
+    position: relative;
+    min-height: 430px;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    background: var(--card);
+    box-shadow: 0 16px 35px rgba(0,0,0,0.14);
+    padding: clamp(18px, 3vw, 34px);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+  }
+  .card.red { border-color: var(--red); }
+  .card.amber { border-color: var(--amber); }
+  .card.green { border-color: var(--green); }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .tag {
+    font-size: 0.8rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: white;
+    background: var(--accent);
+    padding: 5px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .rag-label {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .card.red .rag-label { color: var(--red); }
+  .card.amber .rag-label { color: var(--amber); }
+  .card.green .rag-label { color: var(--green); }
+  .title {
+    font-size: clamp(1.55rem, 4vw, 2.25rem);
+    line-height: 1.1;
+    margin: 16px 0 14px;
+    font-weight: 800;
+  }
+  .question {
+    font-size: 1.05rem;
+    color: #333;
+    border-left: 4px solid #ddd;
+    padding-left: 12px;
+    margin-top: 10px;
+  }
+  .answer {
+    display: none;
+    margin-top: 20px;
+    font-size: 1.15rem;
+    line-height: 1.45;
+  }
+  .revealed .answer {
+    display: block;
+  }
+  .triggers {
+    margin-top: 18px;
+    padding: 12px 14px;
+    background: #f0f5fa;
+    border: 1px solid #c8d8e6;
+    border-radius: 12px;
+  }
+  .triggers strong {
+    display: block;
+    margin-bottom: 6px;
+  }
+  .triggers ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  .hint {
+    position: absolute;
+    bottom: 12px;
+    right: 18px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  button {
+    border: 1px solid #333;
+    background: white;
+    border-radius: 10px;
+    padding: 10px 8px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: transform 0.08s ease, background 0.1s ease;
+  }
+  button:hover {
+    background: #f7f7f7;
+  }
+  button:active {
+    transform: scale(0.98);
+  }
+  .primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .primary:hover {
+    background: #214b6c;
+  }
+  .red-btn { border-color: var(--red); color: var(--red); }
+  .amber-btn { border-color: var(--amber); color: var(--amber); }
+  .green-btn { border-color: var(--green); color: var(--green); }
+  .footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.86rem;
+    margin-top: 12px;
+  }
+  .overview {
+    margin-top: 12px;
+    background: rgba(255,255,255,0.75);
+    border: 1px solid #ddd;
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .overview summary {
+    cursor: pointer;
+    font-weight: 800;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .mini {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 7px;
+    font-size: 0.84rem;
+    cursor: pointer;
+    background: white;
+  }
+  .mini.red { border-left: 6px solid var(--red); }
+  .mini.amber { border-left: 6px solid var(--amber); }
+  .mini.green { border-left: 6px solid var(--green); }
+  @media (max-width: 720px) {
+    .controls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .card {
+      min-height: 500px;
+    }
+  }
+  @media print {
+    body { background: white; padding: 0; }
+    .controls, .overview, .footer, .hint { display: none; }
+    .app { width: 100%; }
+    .card { box-shadow: none; border-radius: 0; min-height: auto; page-break-after: always; }
+    .answer { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Edexcel A-Level Physics Paper 3</h1>
+    <div class="subtitle">Interactive practical flashcards: reveal, shuffle, and RAG-rate your confidence</div>
+  </header>
+
+  <div class="stats">
+    <span class="pill" id="progress">Card 1 / 35</span>
+    <span class="pill" id="ragCounts">Red 0 · Amber 0 · Green 0</span>
+  </div>
+
+  <div class="card-wrap">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Flashcard. Click to show answer.">
+      <div class="card-top">
+        <span class="tag">Front</span>
+        <span class="rag-label" id="ragLabel">Unmarked</span>
+      </div>
+      <div class="title" id="cardTitle"></div>
+      <div class="question" id="cardQuestion"></div>
+      <div class="answer" id="cardAnswer"></div>
+      <div class="hint" id="hint">Click card or press Show answer</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="prevBtn">Previous</button>
+    <button class="primary" id="showBtn">Show answer</button>
+    <button id="nextBtn">Next card</button>
+    <button id="shuffleBtn">Shuffle</button>
+    <button class="red-btn" id="redBtn">Mark red</button>
+    <button class="amber-btn" id="amberBtn">Mark amber</button>
+    <button class="green-btn" id="greenBtn">Mark green</button>
+    <button id="resetBtn">Reset marks</button>
+  </div>
+
+  <details class="overview">
+    <summary>Card overview</summary>
+    <div class="grid" id="overviewGrid"></div>
+  </details>
+
+  <div class="footer">
+    Tip: click the card to reveal the answer. Use red/amber/green to track what needs revisiting.
+  </div>
+</div>
+
+<script>
+const cards = [{"title": "Why use the ratchet on a micrometer?", "question": "Explain why the ratchet should be used when measuring diameter with a micrometer screw gauge.", "answer": "The ratchet applies a consistent force when closing the gap. This prevents the object being compressed and reduces the risk of obtaining a diameter that is too small.", "triggers": ["consistent force", "avoid crushing/compressing", "reduce systematic error"]}, {"title": "Why measure diameter at several points?", "question": "Explain why the diameter of a wire should be measured at several positions and in different orientations.", "answer": "The wire may not have a perfectly uniform circular cross section. Repeating measurements at different positions and orientations reduces the effect of random variation and gives a more reliable mean diameter.", "triggers": ["different positions", "different orientations", "mean diameter", "non-uniform cross-section"]}, {"title": "Why measure several small objects together?", "question": "Explain why the thickness of several discs or sheets should be measured together and then divided by the number of objects.", "answer": "The total measured thickness is larger, while the absolute uncertainty in the measurement is approximately the same. This reduces the percentage uncertainty in the thickness of one object.", "triggers": ["larger measured quantity", "absolute uncertainty similar", "percentage uncertainty reduced", "divide by number"]}, {"title": "Why use a low current in resistivity experiments?", "question": "Explain why a low current is used when determining resistivity.", "answer": "A large current would heat the wire. This would increase the resistance because resistance depends on temperature. Using a low current helps keep the temperature approximately constant.", "triggers": ["avoid heating", "temperature constant", "resistance depends on temperature"]}, {"title": "Why use a high-resistance voltmeter?", "question": "Explain why a voltmeter with very high resistance should be used.", "answer": "A high-resistance voltmeter draws negligible current from the circuit. This minimises disturbance to the circuit and gives a more accurate measurement of potential difference.", "triggers": ["negligible current", "minimal disturbance", "p.d. across component"]}, {"title": "Why might an analogue meter be useful?", "question": "Suggest one advantage of using an analogue meter rather than a digital meter.", "answer": "The changing position of the pointer allows trends and fluctuations to be observed continuously, so small adjustments can be made more smoothly.", "triggers": ["pointer movement", "observe fluctuations", "smooth adjustment"]}, {"title": "Why repeat measurements?", "question": "Explain why repeated readings are taken.", "answer": "Repeating measurements allows anomalous results to be identified and reduces the effect of random error when a mean value is calculated.", "triggers": ["identify anomalies", "calculate mean", "reduce random error"]}, {"title": "Why time many oscillations?", "question": "Explain why the time for many oscillations is measured rather than timing one oscillation.", "answer": "The total measured time is larger, while the reaction time uncertainty is approximately the same. Therefore the percentage uncertainty in the period is reduced.", "triggers": ["larger measured time", "reaction time similar", "percentage uncertainty reduced"]}, {"title": "Why use a fiducial marker?", "question": "Explain why a fiducial marker is used when timing an oscillation.", "answer": "A fiducial marker provides a fixed reference position. If it is placed at the equilibrium position, the oscillating object is moving fastest there, so the instant it passes the marker can be judged more precisely.", "triggers": ["fixed reference point", "equilibrium position", "moving fastest", "reduced timing uncertainty"]}, {"title": "Why use larger distances or times?", "question": "Suggest how the uncertainty in the experiment could be reduced.", "answer": "Using a larger measured distance or time reduces the percentage uncertainty because the absolute uncertainty remains approximately constant while the measured value becomes larger.", "triggers": ["larger measurement", "absolute uncertainty similar", "percentage uncertainty reduced"]}, {"title": "How are error bars used?", "question": "Outline how error bars are used to estimate uncertainty in the gradient.", "answer": "Draw the steepest and shallowest acceptable lines through the error bars. Calculate the gradients of these lines. Half the difference between the gradients gives the uncertainty in the gradient.", "triggers": ["steepest line", "shallowest line", "half difference in gradients"]}, {"title": "Why use a best-fit line?", "question": "Explain why a best-fit line is used instead of joining the points dot-to-dot.", "answer": "A best-fit line reduces the effect of random errors and shows the overall trend in the data more reliably.", "triggers": ["overall trend", "random errors", "not dot-to-dot"]}, {"title": "Why should the graph not automatically pass through the origin?", "question": "Explain why the line of best fit should not necessarily be forced through the origin.", "answer": "The data may contain systematic error or the relationship may include an intercept. Forcing the line through the origin could produce an incorrect gradient.", "triggers": ["possible intercept", "systematic error", "incorrect gradient"]}, {"title": "Why use a large gradient triangle?", "question": "Explain why a large triangle should be used when calculating a graph gradient.", "answer": "Using a large triangle reduces the percentage uncertainty in the gradient because the changes in x and y are larger. Do not use two plotted points unless they lie on the best-fit line.", "triggers": ["large triangle", "best-fit line", "reduced percentage uncertainty"]}, {"title": "How is a physical constant obtained from a graph?", "question": "Explain how a physical constant is determined from a graph.", "answer": "Rearrange the equation into the form y = mx + c. Identify what the gradient and intercept represent. Draw a best-fit line and calculate the gradient using a large triangle. Use the gradient or intercept to determine the physical constant.", "triggers": ["rearrange to y=mx+c", "gradient meaning", "intercept meaning"]}, {"title": "How is resistivity obtained from a graph?", "question": "Explain how the resistivity is determined.", "answer": "A graph of resistance against length is plotted. Since R = ρL/A, the gradient equals ρ/A. Multiplying the gradient by the cross-sectional area gives the resistivity: ρ = gradient × A.", "triggers": ["R against L", "gradient = ρ/A", "ρ = gradient × A"]}, {"title": "How are emf and internal resistance obtained from a graph?", "question": "Explain how emf and internal resistance can be determined from a graph.", "answer": "For a cell, V = E − Ir. A graph of terminal potential difference V against current I has y-intercept equal to emf and gradient equal to −r. Therefore internal resistance is the negative of the gradient.", "triggers": ["V = E − Ir", "intercept = emf", "gradient = −r"]}, {"title": "Why use logarithms?", "question": "Explain why logarithms are used in the analysis.", "answer": "Taking logarithms can linearise a power-law relationship. For y = Ax^B, log y = log A + B log x, so a graph of log y against log x has gradient B and intercept log A.", "triggers": ["linearise", "power law", "gradient = exponent", "intercept = log A"]}, {"title": "Why measure across multiple fringes?", "question": "Explain why the distance across several fringes is measured in a diffraction experiment.", "answer": "The total measured distance is larger, so the percentage uncertainty is reduced when the fringe spacing is calculated.", "triggers": ["several fringes", "larger distance", "divide afterwards"]}, {"title": "Why use a long wire in Young modulus experiments?", "question": "Explain why a long wire is used.", "answer": "A longer wire produces a larger extension for the same force. This reduces the percentage uncertainty in the extension measurement.", "triggers": ["larger extension", "same force", "percentage uncertainty reduced"]}, {"title": "How is Young modulus obtained?", "question": "Explain how the Young modulus is determined from measurements.", "answer": "Measure original length, cross-sectional area, force and extension. Calculate stress = F/A and strain = ΔL/L. Young modulus is stress divided by strain, or the gradient of a stress-strain graph.", "triggers": ["stress = F/A", "strain = ΔL/L", "E = stress/strain"]}, {"title": "Why use terminal velocity in viscosity experiments?", "question": "Explain why terminal velocity is needed in a falling-ball viscosity experiment.", "answer": "At terminal velocity the resultant force on the ball is zero. The drag force then balances the difference between weight and upthrust, so Stokes' law can be applied to determine viscosity.", "triggers": ["resultant force zero", "drag balances weight minus upthrust", "Stokes' law"]}, {"title": "Why use two fiducial markers in a falling-ball experiment?", "question": "Explain why the ball is timed between two marks after it has already fallen some distance.", "answer": "The ball needs to reach terminal velocity before timing begins. The two fiducial markers define a known distance over which the ball is moving at constant speed, so its terminal velocity can be found from v = s/t.", "triggers": ["terminal velocity reached", "known distance", "constant speed", "v=s/t"]}, {"title": "Why allow thermal equilibrium before taking readings?", "question": "Explain why readings should be taken only once the temperature has become steady.", "answer": "The measured quantity may depend on temperature. Waiting for thermal equilibrium ensures that the object, sensor and surroundings being measured are at the same temperature, so the reading is valid.", "triggers": ["temperature stable", "same temperature", "valid reading"]}, {"title": "Why use a calibration curve?", "question": "Explain why a calibration curve is used.", "answer": "A calibration curve links an instrument reading to a known value of the quantity being measured. It can then be used to determine an unknown value by interpolation.", "triggers": ["known values", "interpolation", "convert reading to quantity"]}, {"title": "Why subtract background count?", "question": "Explain why the background count rate should be measured and subtracted.", "answer": "The detector records radiation even when the source is absent. Subtracting the background count rate gives a better estimate of the count rate due to the source alone.", "triggers": ["source absent", "background radiation", "subtract"]}, {"title": "Why count for a longer time?", "question": "Explain why the count should be recorded for a longer time in a radiation experiment.", "answer": "Radioactive decay is random. A longer counting time gives a larger total count, so the percentage uncertainty in the count is reduced.", "triggers": ["random decay", "larger count", "percentage uncertainty reduced"]}, {"title": "Why use absorbers in radiation experiments?", "question": "Explain why an absorber is placed between a radioactive source and the detector.", "answer": "The absorber can remove unwanted types of radiation before they reach the detector. For example, aluminium can absorb alpha and beta radiation, allowing gamma radiation to be investigated more cleanly.", "triggers": ["remove unwanted radiation", "alpha/beta absorbed", "gamma investigated"]}, {"title": "Why use an oscilloscope to measure frequency?", "question": "Describe how an oscilloscope can be used to determine frequency.", "answer": "Adjust the time base so that at least one complete wave is visible. Measure the horizontal distance for one cycle and multiply by the time-base setting to find the period T. Then use f = 1/T.", "triggers": ["time base", "one cycle", "period", "f=1/T"]}, {"title": "How is rms p.d. checked using an oscilloscope?", "question": "Describe how to check the rms p.d. of an a.c. supply using an oscilloscope.", "answer": "Measure the vertical distance from the centre line to the peak of the waveform. Multiply by the voltage sensitivity to find peak p.d. V₀. Then calculate Vrms = V₀/√2 and compare this with the voltmeter reading.", "triggers": ["peak p.d.", "voltage sensitivity", "Vrms = V0/√2"]}, {"title": "Why use a light gate or data logger?", "question": "Explain why a light gate and data logger are used instead of a stopwatch.", "answer": "A light gate and data logger measure short time intervals automatically. This removes or greatly reduces uncertainty due to human reaction time.", "triggers": ["short times", "automatic timing", "reaction time removed"]}, {"title": "How is momentum change investigated?", "question": "Explain how the relationship between force and change of momentum can be investigated.", "answer": "Measure initial and final velocities, often using light gates or video analysis. Calculate change in momentum from Δp = m(v − u). Measure force or impact time so impulse FΔt can be compared with Δp.", "triggers": ["initial velocity", "final velocity", "Δp=m(v−u)", "FΔt=Δp"]}, {"title": "Universal 'Suggest an Improvement' structure", "question": "What structure should be used for a practical improvement answer?", "answer": "Identify the source of uncertainty or limitation; describe the improvement precisely; explain how it reduces uncertainty, improves validity, or improves accuracy.", "triggers": ["source of uncertainty", "precise improvement", "explain why it helps"]}, {"title": "Five common Edexcel Paper 3 improvements", "question": "What are the five common practical improvements?", "answer": "Measure a larger quantity then divide; repeat readings and calculate a mean; use a more suitable instrument; reduce parallax or use a fiducial marker; reduce percentage uncertainty by increasing the measured value.", "triggers": ["measure larger quantity", "repeat and mean", "better instrument", "fiducial marker", "reduce percentage uncertainty"]}, {"title": "Final advice: avoid vague improvement phrases", "question": "What should replace vague phrases such as 'more accurate', 'better results', 'less error' or 'human error'?", "answer": "Say exactly what changes: reduced random uncertainty, reduced percentage uncertainty, reduced parallax, removed reaction time uncertainty, corrected zero error, calibrated instrument, or subtracted background count.", "triggers": ["precise source", "specific improvement", "explicit effect"]}];
+
+let order = cards.map((_, i) => i);
+let pos = 0;
+let revealed = false;
+let marks = Array(cards.length).fill(null);
+
+const cardEl = document.getElementById('card');
+const titleEl = document.getElementById('cardTitle');
+const questionEl = document.getElementById('cardQuestion');
+const answerEl = document.getElementById('cardAnswer');
+const progressEl = document.getElementById('progress');
+const ragCountsEl = document.getElementById('ragCounts');
+const ragLabelEl = document.getElementById('ragLabel');
+const showBtn = document.getElementById('showBtn');
+const overviewGrid = document.getElementById('overviewGrid');
+
+function escapeHTML(str) {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+function currentIndex() {
+  return order[pos];
+}
+
+function render() {
+  const idx = currentIndex();
+  const c = cards[idx];
+  titleEl.textContent = c.title;
+  questionEl.textContent = c.question;
+
+  let answerHTML = `<strong>Model answer</strong><br>${escapeHTML(c.answer)}`;
+  if (c.triggers && c.triggers.length) {
+    answerHTML += `<div class="triggers"><strong>Trigger phrases</strong><ul>` +
+      c.triggers.map(t => `<li>${escapeHTML(t)}</li>`).join('') +
+      `</ul></div>`;
+  }
+  answerEl.innerHTML = answerHTML;
+
+  progressEl.textContent = `Card ${pos + 1} / ${cards.length}`;
+  cardEl.classList.toggle('revealed', revealed);
+  showBtn.textContent = revealed ? 'Hide answer' : 'Show answer';
+
+  cardEl.classList.remove('red', 'amber', 'green');
+  if (marks[idx]) cardEl.classList.add(marks[idx]);
+  ragLabelEl.textContent = marks[idx] ? marks[idx].toUpperCase() : 'Unmarked';
+
+  updateCounts();
+  renderOverview();
+}
+
+function updateCounts() {
+  const r = marks.filter(m => m === 'red').length;
+  const a = marks.filter(m => m === 'amber').length;
+  const g = marks.filter(m => m === 'green').length;
+  ragCountsEl.textContent = `Red ${r} · Amber ${a} · Green ${g}`;
+}
+
+function renderOverview() {
+  overviewGrid.innerHTML = '';
+  order.forEach((idx, i) => {
+    const div = document.createElement('div');
+    div.className = 'mini' + (marks[idx] ? ' ' + marks[idx] : '');
+    div.textContent = `${i + 1}. ${cards[idx].title}`;
+    div.addEventListener('click', () => {
+      pos = i;
+      revealed = false;
+      render();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+    overviewGrid.appendChild(div);
+  });
+}
+
+function nextCard() {
+  pos = (pos + 1) % order.length;
+  revealed = false;
+  render();
+}
+
+function prevCard() {
+  pos = (pos - 1 + order.length) % order.length;
+  revealed = false;
+  render();
+}
+
+function shuffleCards() {
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  pos = 0;
+  revealed = false;
+  render();
+}
+
+function mark(colour) {
+  marks[currentIndex()] = colour;
+  render();
+}
+
+document.getElementById('nextBtn').addEventListener('click', nextCard);
+document.getElementById('prevBtn').addEventListener('click', prevCard);
+document.getElementById('shuffleBtn').addEventListener('click', shuffleCards);
+showBtn.addEventListener('click', () => { revealed = !revealed; render(); });
+document.getElementById('redBtn').addEventListener('click', () => mark('red'));
+document.getElementById('amberBtn').addEventListener('click', () => mark('amber'));
+document.getElementById('greenBtn').addEventListener('click', () => mark('green'));
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Reset all red/amber/green marks?')) {
+    marks = Array(cards.length).fill(null);
+    render();
+  }
+});
+
+cardEl.addEventListener('click', () => {
+  revealed = !revealed;
+  render();
+});
+cardEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    revealed = !revealed;
+    render();
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') nextCard();
+  if (e.key === 'ArrowLeft') prevCard();
+  if (e.key.toLowerCase() === 's') { revealed = !revealed; render(); }
+  if (e.key.toLowerCase() === 'r') mark('red');
+  if (e.key.toLowerCase() === 'a') mark('amber');
+  if (e.key.toLowerCase() === 'g') mark('green');
+});
+
+render();
+</script>
+</body>
+</html>
